@@ -1,9 +1,44 @@
 const mongoose = require('mongoose');
-const { Category, User, Product } = require('./models');
-require('dotenv').config();
-mongoose.connect(process.env.MONGO_URI).then(async () => {
-    await Category.deleteMany({}); await User.deleteMany({}); await Product.deleteMany({});
-    const myProducts = [{ id: "EM-001", description: "EmLabs Classic Logo Tee", preview: { url: "https://via.placeholder.com/600" }, price: { amount: 25.0, currency: "USD", discount: { amount: 18.75, percent: 25 } }, work: { id: "1001", title: "Retro Arcade Cabinet", artistShopDisplayName: "EmLabs Official" }, productPageUrl: "/i/t-shirt/1001" }, { id: "EM-002", description: "EmLabs Sticker", preview: { url: "https://via.placeholder.com/600" }, price: { amount: 5.0, currency: "USD", discount: { amount: 3.75, percent: 25 } }, work: { id: "1002", title: "EmLabs Logo", artistShopDisplayName: "EmLabs Official" }, productPageUrl: "/i/sticker/1002" }];
-    await Product.insertMany(myProducts);
-    console.log('Database Seeded!'); process.exit();
-}).catch(err => { console.error(err); process.exit(1); });
+const fs = require('fs'); // Added to read your JSON file
+
+// 1. DATABASE CONNECTION
+const MONGO_URI = "mongodb+srv://moranauk_db_user:Emlabswuaze@cluster0.ajhuw6r.mongodb.net/Emlabs=Cluster0";
+
+// 2. SCHEMA DEFINITION (Matches your Clothing.json structure)
+const productSchema = new mongoose.Schema({
+    name: String,
+    price: Number,
+    currency: String,
+    image: String, // Changed from images: [String] to image: String to match your JSON
+    description: String,
+    category: String,
+    subCategory: String // Added to support your filtering logic
+});
+
+const Product = mongoose.model('Product', productSchema);
+
+async function seed() {
+    try {
+        await mongoose.connect(MONGO_URI);
+        console.log("Connected to MongoDB Atlas...");
+
+        // 3. READ THE CLOTHING.JSON FILE
+        // Make sure the filename matches exactly (case-sensitive)
+        const data = JSON.parse(fs.readFileSync('./Clothing.json', 'utf-8'));
+        
+        // 4. CLEAN AND PUSH
+        console.log("Wiping old catalog...");
+        await Product.deleteMany({}); 
+        
+        console.log(`Uploading ${data.length} items from Clothing.json...`);
+        await Product.insertMany(data);
+        
+        console.log("SUCCESS: New catalog is now LIVE in MongoDB!");
+        process.exit();
+    } catch (error) {
+        console.error("Database seeding failed:", error);
+        process.exit(1);
+    }
+}
+
+seed();
