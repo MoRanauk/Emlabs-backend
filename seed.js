@@ -1,44 +1,9 @@
 const mongoose = require('mongoose');
 const { Category, User, Product } = require('./models');
 require('dotenv').config();
-
 mongoose.connect(process.env.MONGO_URI).then(async () => {
-    console.log('Connecting to database for seeding...');
-
-    // 1. Clear existing data to avoid duplicates
-    await Category.deleteMany({});
-    await User.deleteMany({});
-    await Product.deleteMany({});
-
-    // 2. Create Categories
-    await Category.create([
-        { name: 'Clothing', slug: 'clothing', isNewItem: true },
-        { name: 'Stickers', slug: 'stickers', isNewItem: false },
-        { name: 'Phone Cases', slug: 'cases', isNewItem: false }
-    ]);
-
-    // 3. Create a Sample Artist
-    const artist = await User.create({
-        name: 'Jane Doe',
-        username: 'janedoeart',
-        isArtist: true,
-        bio: 'Digital artist loving retro styles.'
-    });
-
-    // 4. Create a Sample Product linked to that Artist
-    await Product.create({
-        title: 'Retro Arcade Cabinet',
-        imageUrl: 'https://via.placeholder.com/150',
-        artist: artist._id,
-        basePrice: 20.00,
-        discountPrice: 15.00,
-        category: 'Stickers',
-        tags: ['Retro arcade', 'Gaming', '80s']
-    });
-
-    console.log('--- Data Successfully Seeded! ---');
-    process.exit();
-}).catch(err => {
-    console.error('Seeding error:', err);
-    process.exit(1);
-});
+    await Category.deleteMany({}); await User.deleteMany({}); await Product.deleteMany({});
+    const myProducts = [{ id: "EM-001", description: "EmLabs Classic Logo Tee", preview: { url: "https://via.placeholder.com/600" }, price: { amount: 25.0, currency: "USD", discount: { amount: 18.75, percent: 25 } }, work: { id: "1001", title: "Retro Arcade Cabinet", artistShopDisplayName: "EmLabs Official" }, productPageUrl: "/i/t-shirt/1001" }, { id: "EM-002", description: "EmLabs Sticker", preview: { url: "https://via.placeholder.com/600" }, price: { amount: 5.0, currency: "USD", discount: { amount: 3.75, percent: 25 } }, work: { id: "1002", title: "EmLabs Logo", artistShopDisplayName: "EmLabs Official" }, productPageUrl: "/i/sticker/1002" }];
+    await Product.insertMany(myProducts);
+    console.log('Database Seeded!'); process.exit();
+}).catch(err => { console.error(err); process.exit(1); });
