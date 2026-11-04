@@ -4,15 +4,15 @@ Node.js and MongoDB backend for the Emlabs clothing shop, with a seeded catalog 
 
 ## Overview
 
-This is the first Emlabs shop API: a small Express server that stores products in MongoDB and serves them to a React storefront. It was deployed on Render, and its original frontend was hosted separately. The later, larger system built on the same ideas is the Pyfon platform.
+This is the first Emlabs shop API: a small Express server that stores products in MongoDB and serves them to a React storefront. It was deployed on Render, and its original frontend was hosted separately. The later, larger system built on the same ideas is the [Pyfon platform](https://github.com/MoRanauk/pyfon).
 
 ## Features
 
 - REST API for the shop catalog, built with Express
 - MongoDB data models defined with Mongoose (`models.js`)
 - Seed script that fills the database with 30 clothing items from `Clothing.json`
-- Cross-origin access configured for the storefront
-- Environment-based configuration
+- Cross-origin access enabled with `cors`, so a separate frontend can call the API
+- Configuration through environment variables (`MONGO_URI`, `PORT`)
 
 ## Stack
 
@@ -24,49 +24,59 @@ This is the first Emlabs shop API: a small Express server that stores products i
 | Configuration | dotenv |
 | Development | nodemon |
 | Frontend | React (separate repository) |
-| Hosting | Render |
 
 ## Repository structure
 
-    server.js        API server and routes
-    models.js        Mongoose data models
-    seed.js          loads the catalog into the database
-    Clothing.json    30 clothing items used as seed data
-    package.json     dependencies
+```
+server.js        API server and routes
+models.js        Mongoose data models
+seed.js          loads the catalog into the database
+Clothing.json    30 clothing items used as seed data
+package.json     dependencies
+```
 
 ## Setup
 
 Requires Node.js and a MongoDB database (a free MongoDB Atlas cluster works).
 
-    git clone https://github.com/MoRanauk/Emlabs-backend.git
-    cd Emlabs-backend
-    npm install
+```
+git clone https://github.com/MoRanauk/Emlabs-backend.git
+cd Emlabs-backend
+npm install
+```
 
-Create a `.env` file with your database connection string and port:
+Create a `.env` file in the project root with your database connection string and a port:
 
-    MONGODB_URI=your-connection-string
-    PORT=5000
+```
+MONGO_URI=your-connection-string
+PORT=5000
+```
+
+If `PORT` is not set, the server uses 5000.
 
 Load the sample catalog, then start the server:
 
-    node seed.js
-    node server.js
+```
+node seed.js
+node server.js
+```
 
 For automatic restarts during development:
 
-    npx nodemon server.js
+```
+npx nodemon server.js
+```
 
 ## API overview
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/products` | List products |
-
-Check `server.js` for the full list of routes and the exact variable names.
+| GET | `/` | Health check. Returns "EmLabs Backend is LIVE" |
+| GET | `/api/v1/products` | List all products |
 
 ## Deployment
 
-The API ran on Render. The original frontend was hosted on InfinityFree, and that hosting has expired, so the storefront is offline. The frontend is being redeployed.
+The API ran on Render. The original frontend was hosted on InfinityFree, and that hosting has expired, so the storefront is currently offline. The frontend is being redeployed.
 
 ## Status
 
